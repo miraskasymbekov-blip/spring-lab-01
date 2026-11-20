@@ -2,7 +2,7 @@ spring:
   application:
     name: spring-lab
   datasource:
-    url: jdbc:h2:file:./data/txlab
+    url: jdbc:h2:file:./data/txlab;AUTO_SERVER=TRUE
     username: sa
     password:
   jpa:
@@ -22,6 +22,12 @@ app:
     retry-count: 3
     timeout: 5s
     enabled: true
+  security:
+    jwt:
+      # HS256 key: at least 32 bytes. Override with the JWT_SECRET environment variable outside development.
+      secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+      ttl: 15m
+      issuer: spring-lab
   report:
     timezone: Asia/Almaty
     retention: 30d

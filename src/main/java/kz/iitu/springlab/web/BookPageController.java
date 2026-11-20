@@ -5,6 +5,7 @@ import kz.iitu.springlab.catalog.BookService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -43,5 +44,13 @@ public class BookPageController {
                 "Book «" + saved.title() + "» has been added");
 
         return "redirect:/books";          // 302; the browser performs a GET
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable long id, RedirectAttributes redirect) {
+        redirect.addFlashAttribute("message", service.delete(id)
+                ? "Book #" + id + " has been deleted"
+                : "Book #" + id + " does not exist");
+        return "redirect:/books";
     }
 }

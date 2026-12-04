@@ -1,0 +1,4 @@
+server:
+  port: 8081
+lab:
+  delay: 400ms        # variant 11, the same delay as /api/slow in the catalogue

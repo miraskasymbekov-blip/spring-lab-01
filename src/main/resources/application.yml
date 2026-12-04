@@ -2,13 +2,26 @@ spring:
   application:
     name: spring-lab
   datasource:
-    url: jdbc:h2:file:./data/txlab
+    url: jdbc:h2:file:./data/txlab;AUTO_SERVER=TRUE
     username: sa
     password:
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false            # lab 13: SQL goes through the org.hibernate.SQL logger below instead
+  cache:                       # lab 13, task 1, variant 11: Caffeine
+    cache-names: shelves
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m,recordStats
+  task:
+    execution:                 # lab 13, task 2: the @Async executor
+      thread-name-prefix: async-
+      pool:
+        core-size: 4
+        max-size: 8
+        queue-capacity: 50
+    scheduling:                # lab 13, task 3
+      thread-name-prefix: sched-
   h2:
     console:
       enabled: true
@@ -22,19 +35,28 @@ app:
     retry-count: 3
     timeout: 5s
     enabled: true
+  security:
+    jwt:
+      # HS256 key: at least 32 bytes. Override with the JWT_SECRET environment variable outside development.
+      secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+      ttl: 15m
+      issuer: spring-lab
   report:
     timezone: Asia/Almaty
     retention: 30d
     include-charts: true
 logging:
+  pattern:                     # lab 13: short lines, but the thread name stays visible
+    console: "%d{HH:mm:ss.SSS} [%-15.15t] %-16.16logger{0}: %m%n"
   level:
     kz.iitu: INFO
-    org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+    org.springframework.orm.jpa.JpaTransactionManager: INFO   # lab 6 used DEBUG; quiet for lab 13
+    org.hibernate.SQL: debug                  # lab 13: a cache miss shows a select, a hit shows nothing
 management:
   endpoints:
     web:
       exposure:
-        include: health,env,configprops,conditions,flyway
+        include: health,env,configprops,conditions,flyway,caches,metrics
   endpoint:
     env:
       show-values: always

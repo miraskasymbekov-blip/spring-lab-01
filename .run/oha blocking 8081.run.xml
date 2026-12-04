@@ -1,0 +1,17 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="oha /blocking (port 8081)" type="ShConfigurationType">
+    <option name="SCRIPT_TEXT" value="echo 'WebFlux Thread.sleep on the event loop, delay 400 ms, concurrency 200'; curl -s http://localhost:8081/blocking; echo; echo '--- warm-up: oha -n 500 -c 50 (discarded)'; /opt/homebrew/bin/oha --no-tui -n 500 -c 50 http://localhost:8081/blocking &gt; /dev/null; echo '--- measured: oha -n 2000 -c 200'; /opt/homebrew/bin/oha --no-tui -n 2000 -c 200 http://localhost:8081/blocking" />
+    <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
+    <option name="SCRIPT_PATH" value="" />
+    <option name="SCRIPT_OPTIONS" value="" />
+    <option name="INDEPENDENT_SCRIPT_WORKING_DIRECTORY" value="true" />
+    <option name="SCRIPT_WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="INDEPENDENT_INTERPRETER_PATH" value="true" />
+    <option name="INTERPRETER_PATH" value="/bin/zsh" />
+    <option name="INTERPRETER_OPTIONS" value="" />
+    <option name="EXECUTE_IN_TERMINAL" value="false" />
+    <option name="EXECUTE_SCRIPT_FILE" value="false" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>

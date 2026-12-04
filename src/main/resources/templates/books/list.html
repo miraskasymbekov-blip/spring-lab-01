@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title th:text="${title}">Catalogue</title>
@@ -8,24 +9,40 @@
 <body>
     <h1 th:text="${title}">Catalogue</h1>
 
+    <!-- who is looking at the page; hiding links below is a courtesy, the server rules are the control -->
+    <p>Logged in as <b sec:authentication="name">anonymous</b>
+       <span sec:authentication="principal.authorities">[ROLE_USER]</span>
+       · <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Administration</a></p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Log out</button>
+    </form>
+
     <p th:if="${message}" class="flash" th:text="${message}"></p>
 
     <table>
-        <tr><th>#</th><th>Title</th><th>Author</th><th>Year</th></tr>
+        <tr><th>#</th><th>Title</th><th>Author</th><th>Year</th><th sec:authorize="hasRole('ADMIN')"></th></tr>
         <tr th:each="book : ${books}">
             <td th:text="${book.id}">1</td>
             <td th:text="${book.title}">Title</td>
             <td th:text="${book.author}">Author</td>
             <td th:text="${book.year}">2020</td>
+            <td sec:authorize="hasRole('ADMIN')">
+                <form method="post" th:action="@{/books/{id}/delete(id=${book.id})}">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
         </tr>
     </table>
 
-    <h2>Add a book</h2>
-    <form method="post" th:action="@{/books}">
-        <input name="title" placeholder="Title" required>
-        <input name="author" placeholder="Author" required>
-        <input name="year" type="number" placeholder="Year" required>
-        <button type="submit">Add</button>
-    </form>
+    <div sec:authorize="hasAnyRole('LIBRARIAN', 'ADMIN')">
+        <h2>Add a book</h2>
+        <form method="post" th:action="@{/books}">
+            <input name="title" placeholder="Title" required>
+            <input name="author" placeholder="Author" required>
+            <input name="year" type="number" placeholder="Year" required>
+            <button type="submit">Add</button>
+        </form>
+    </div>
 </body>
 </html>

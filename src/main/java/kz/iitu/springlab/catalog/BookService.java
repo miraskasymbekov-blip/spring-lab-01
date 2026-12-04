@@ -1,5 +1,6 @@
 package kz.iitu.springlab.catalog;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
@@ -41,6 +42,7 @@ public class BookService {
         return repository.findById(id);
     }
 
+    @PreAuthorize("hasAnyRole('LIBRARIAN', 'ADMIN')")
     public Book create(Book book) {
         return repository.save(new Book(null, book.title(), book.author(), book.year()));
     }
@@ -51,6 +53,7 @@ public class BookService {
                 .map(existing -> repository.save(new Book(id, book.title(), book.author(), book.year())));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public boolean delete(long id) {
         return repository.deleteById(id);
     }

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Administration</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+    <h1>Administration</h1>
+
+    <p>Logged in as <b sec:authentication="name">admin</b>
+       <span sec:authentication="principal.authorities">[ROLE_ADMIN]</span></p>
+
+    <table>
+        <tr><th>#</th><th>Username</th><th>Enabled</th><th>Roles</th></tr>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.id}">1</td>
+            <td th:text="${u.username}">user</td>
+            <td th:text="${u.enabled}">true</td>
+            <td th:text="${#strings.setJoin(u.roles, ', ')}">USER</td>
+        </tr>
+    </table>
+
+    <p><a th:href="@{/books}">Book catalogue</a></p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Log out</button>
+    </form>
+</body>
+</html>

@@ -18,11 +18,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Lab 12, task 4: the whole application on a random port against a REAL PostgreSQL in a Docker container.
- * Flyway V1..V6 run on an empty database every time; @ServiceConnection points the datasource at the container.
- * Security: the test logs in through /auth/login and sends the bearer token it gets back (no jwt() shortcut).
- */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @Testcontainers
 @AutoConfigureRestTestClient
@@ -43,7 +38,7 @@ class BookApiIntegrationTest {
         System.out.println("[IT] flyway migrations applied = " + applied);
 
         assertThat(version).startsWith("PostgreSQL 17");
-        assertThat(applied).isEqualTo(6);
+        assertThat(applied).isEqualTo(7);       // lab 13 added V7__shelf
     }
 
     @Test

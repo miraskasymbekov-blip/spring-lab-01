@@ -1,0 +1,20 @@
+# Lab 13, task 4, variant 11: delay 400 ms, Tomcat pool 20, concurrency 200.
+# Ceiling (Little's law) with platform threads: 20 threads / 0.4 s = 50 req/s.
+spring:
+  threads:
+    virtual:
+      enabled: false            # 2nd run: true (run configuration "Lab13 catalogue (perf, virtual threads)")
+server:
+  tomcat:
+    threads:
+      max: 20
+lab:
+  perf:
+    slow-delay: 400ms
+    slow-endpoint-public: true    # only in this profile; the default (false) keeps /api/slow denied
+logging:
+  level:
+    kz.iitu: WARN
+    org.hibernate.SQL: info
+    org.springframework.cache: info
+    org.springframework.orm.jpa.JpaTransactionManager: info

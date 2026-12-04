@@ -1,5 +1,6 @@
 package kz.iitu.springlab.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -22,27 +23,33 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfiguration {
 
-    /**
-     * Chain 1 (lab 11 minimum): the stateless token API. No session, no cookies, hence no CSRF.
-     * A caller logs in at /auth/login and sends "Authorization: Bearer ..." to /api/books.
-     */
+
     @Bean
     @Order(1)
-    SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain apiFilterChain(HttpSecurity http,
+            @Value("${lab.perf.slow-endpoint-public:false}") boolean slowEndpointPublic) throws Exception {
         http
             .securityMatcher("/api/**", "/auth/**")
             .csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(auth -> {
+                if (slowEndpointPublic) {
+                    // Lab 13 measurement only: set to true in application-perf.yml, false everywhere else
+                    auth.requestMatchers(HttpMethod.GET, "/api/slow").permitAll();
+                }
+                auth
                 .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/shelves/**").hasAuthority("SCOPE_" + TokenService.READ)
+                .requestMatchers("/api/shelves/**").hasAuthority("SCOPE_" + TokenService.WRITE)
                 .requestMatchers(HttpMethod.GET, "/api/books/**").hasAuthority("SCOPE_" + TokenService.READ)
                 .requestMatchers("/api/books/**").hasAuthority("SCOPE_" + TokenService.WRITE)
-                .anyRequest().denyAll())
+                .anyRequest().denyAll();
+            })
             .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter())));
         return http.build();
     }
 
-    /** scope claim -> SCOPE_x authorities (what the token allows), roles claim -> ROLE_x (who the user is). */
+
     private JwtAuthenticationConverter jwtConverter() {
         JwtGrantedAuthoritiesConverter scopes = new JwtGrantedAuthoritiesConverter();
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
@@ -57,7 +64,6 @@ public class SecurityConfiguration {
         return converter;
     }
 
-    /** Chain 2: the browser pages from lab 10, form login with a session and CSRF on. */
     @Bean
     @Order(2)
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -71,8 +77,12 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.POST, "/books").hasAnyRole("LIBRARIAN", "ADMIN")   // create
                 .requestMatchers("/books/**").hasRole("ADMIN")                                 // edit, delete
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                // lab 13: health is public, the rest of the actuator (caches, metrics) only for an administrator
+                .requestMatchers("/actuator/health").permitAll()
+                .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .anyRequest().denyAll())
             .formLogin(form -> form.permitAll())
+            .httpBasic(basic -> { })     // lab 13: lets curl -u admin:... read /actuator/caches
             .logout(logout -> logout.logoutSuccessUrl("/?logout"));
         // CSRF is deliberately NOT touched: it is on by default
         return http.build();

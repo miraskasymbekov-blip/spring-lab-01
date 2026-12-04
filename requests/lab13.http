@@ -1,0 +1,48 @@
+### Lab 13: requests for the demonstration (IntelliJ HTTP Client). Run the app with "Lab13 catalogue" first.
+
+### 0. Log in as the librarian, keep the token
+POST http://localhost:8080/auth/login
+Content-Type: application/json
+
+{"username": "librarian", "password": "librarian123", "scope": "books:read books:write"}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### 1. Task 1: read the layout of shelf 1 (first time: cache miss, SQL in the log)
+GET http://localhost:8080/api/shelves/1/layout
+Authorization: Bearer {{token}}
+
+### 2. Task 1: the same read again (cache hit, no SQL)
+GET http://localhost:8080/api/shelves/1/layout
+Authorization: Bearer {{token}}
+
+### 3. Task 1: update the shelf (evicts key 1)
+PUT http://localhost:8080/api/shelves/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"hall": "Reading hall", "booksOnShelf": 28}
+
+### 4. Task 1: read after the update (SQL again, new value)
+GET http://localhost:8080/api/shelves/1/layout
+Authorization: Bearer {{token}}
+
+### 5. Task 1: the cache from outside (administrator)
+GET http://localhost:8080/actuator/caches
+Authorization: Basic admin admin123
+
+### 6. Task 1: hits and misses of the shelves cache
+GET http://localhost:8080/actuator/metrics/cache.gets?tag=cache:shelves&tag=result:hit
+Authorization: Basic admin admin123
+
+### 7. Task 1: misses
+GET http://localhost:8080/actuator/metrics/cache.gets?tag=cache:shelves&tag=result:miss
+Authorization: Basic admin admin123
+
+### 8. Task 2: trigger the shelf map regeneration (@Async: answers at once)
+POST http://localhost:8080/api/shelves/2/map
+Authorization: Bearer {{token}}
+
+### 9. Task 2: the same through self-invocation (@Async bypassed: 2 s)
+POST http://localhost:8080/api/shelves/2/map?mode=self
+Authorization: Bearer {{token}}
